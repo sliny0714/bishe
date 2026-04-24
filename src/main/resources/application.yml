@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/bishe_supplier?serverTimezone=GMT%2B8&useSSL=FALSE
+    username: root
+    password: 123456
+    type: com.alibaba.druid.pool.DruidDataSource
+  web:
+    resources:
+      static-locations: classpath:/static/, file:./uploads/
+
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: auto
+      field-strategy: NOT_EMPTY
+      db-type: MYSQL
+  configuration:
+    map-underscore-to-camel-case: true
+    call-setters-on-nulls: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+alipay:
+  appId: 9021000159603082
+  appPrivateKey: MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCWf3NqGlsVVF66oVhGnJxjJ+A18I0jCc/88h2oA9njJDfsf/s+qmiigKT9bLFZc9KYKPbSSWs3pzyccsLz9zA8UJz8IpN9RMkxAzIuXmfQEJ9sKaFwrsMqvldyb7s/roi46ROq+B/UTwBocvpA71XNc64neZJDWt0yReME/JvjJS73ytMCi35N3ZNi04HoO0DYLV9ASmYESHRwpHDb2hVjQjX4NC6vIee83Eilh3tIBRMzsEfEViT00jjKMpSsF+nUd4Xlje6Bu1+aQQ2xtsnbg7wRrwqm1IlOltmbhHvU+N98aIGNeMiPRzPpR8Assm+nHARH70xBdMZ2zCHrKDx/AgMBAAECggEAVTdjrb+wtXopjXnQl2MUdlzc6w4DjMSAndSmkD1mAeS/Oc4aAJjTWLiJM+p43ZLkuz3uzJHAASpT+q5Mz4G3MV/gFDCr3PG3Dmal4nWYSMswyjkkbb63ShuvPmAf4eY9Cp8HgPawZzI4o+v+4gfjSMto4HdJJ5RqzY2fB3LV/h5u3d3uQIwYRcBC9Gy6IPCKJFuhII7CSVeiFz/70U1q4/gZJ1Z77H3VOiEDQTSU/buFDXAez38nRl3l8Sk5MN1UXOhFRFLSRuRsvV+5gIBi47w0pER0OqsZnPwUL/2LP6Q9G0AiruqiPJ6TnD3TgBQ+3ouIgbEw2K/zQyFzRweeMQKBgQDeXiOifYc63bF+s/VgPK3lYCkRoapJjDbs7CSdfUsL2Vqqe4CVoWIyO7rAbMflxQkiuk89qRB9QM4nltnVKtqevz2fcmQR+mxg2FUrOlZWAO4FKdyHLLHDQz9WBSg82Ga9RY1C77A60lMRXv3rLKBKwd185+7qEnumwXyW+MwuaQKBgQCtQpSVTEJvUHZqSjgpSdmCpYrPBa8xTxkn/leAvi96APsw9C5LY7UBGzywciVUf0MkKKE6rN/FdAe8MFLuHHRJjoNOlH82sDLYMhwuvFJ1ogI/W0UIo80Tyng2UNFD6TI7KcLfT9dEbo8t5YMujTYEZcv78ihA8meliJbPMPOGpwKBgHa95mF6jp/Mil+SUVFWlbWKp+OWZIxpp1rUrqi6ozxskJHA6WT9jKYuZwciD4yOrtYwjufqQ7fexzc0wpWmEJ/8lzdxqiY/h2gfnTs8J6Y9UNzJAc3c+/+9BTE2B8qV9CbV4R0BSSXf8iOwif7vEZlZ9KAiad3siML/RzyHFuEhAoGAM0Dd6Wh8wqcf0IOSJ4ykHoTQEjvRPpnyjCUuR3R7YPEHXczuIPkm42PmSSALMPrQptKqF0xqieOwIhh9f9jFAbl52HYPR+NJtzDjq2OkVQ4O8iUSv+KM2QztEMxJi3hhlqTc8+iPervl+SLK8qttTlG6zRYumD/dL1e/nR0S/UMCgYAfUYA5FaBsR6qXB9KKG7A3ld4PM4tgKKKs+L2zHMIHsfP5T5JnEplD08XB3FQMLYddiRGLI0VfT1uRADC/bi+QU0iSqO3m1Eau2ZeJGlBkxXbG/a6SL0FvVIBnniz8cNTR9c+ZPZ/aFRfrXxAKtbuBSoS6UU3WUAXRoFomVDidvw==
+  alipayPublicKey: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAln9zahpbFVReuqFYRpycYyfgNfCNIwnP/PIdqAPZ4yQ37H/7PqpoooCk/WyxWXPSmCj20klrN6c8nHLC8/cwPFCc/CKTfUTJMQMyLl5n0BCfbCmhcK7DKr5Xcm+7P66IuOkTqvgf1E8AaHL6QO9VzXOuJ3mSQ1rdMkXjBPyb4yUu98rTAot+Td2TYtOB6DtA2C1fQEpmBEh0cKRw29oVY0I1+DQuryHnvNxIpYd7SAUTM7BHxFYk9NI4yjKUrBfp1HeF5Y3ugbtfmkENsbbJ24O8Ea8KptSJTpbZm4R71PjffGiBjXjIj0cz6UfALLJvpxwER+9MQXTGdswh6yg8fwIDAQAB
+  notifyUrl: https://5af27ed4.r37.cpolar.top/supplier/order/callback
+  returnUrl: http://localhost:8080/pay/success.html
+ai:
+  tongyi:
+    api-key: sk-26bf75e84d2440ed9f926d0e7e5f6970
+    model: qwen-turbo
+
+jwt:
+  secret: your-secret-key-for-jwt-authentication-2026  # 生产环境应使用强密钥，可通过环境变量注入
+  expiration: 86400000  # 24小时（毫秒）
