@@ -22,12 +22,12 @@ public class RiskAlertServiceImpl extends ServiceImpl<RiskAlertMapper, RiskAlert
     @Autowired
     private SupplierService supplierService;
 
-    // 原有：不分页列表（保留，不影响）
+    // 不分页列表（保留，不影响）
     @Override
     public Result getAlertList(Long userId) {
         List<Supplier> suppliers = supplierService.list(new LambdaQueryWrapper<Supplier>()
                 .eq(Supplier::getUserId, userId));
-        
+
         List<Long> supplierIds = suppliers.stream()
                 .map(Supplier::getId)
                 .collect(Collectors.toList());
@@ -42,10 +42,9 @@ public class RiskAlertServiceImpl extends ServiceImpl<RiskAlertMapper, RiskAlert
         return Result.success(list(wrapper));
     }
 
-    // ===================== 【新增：分页列表】 =====================
+    // 分页列表
     @Override
     public Result getAlertPage(Long userId, Integer pageNum, Integer pageSize) {
-        // 1. 获取当前用户的供应商ID
         List<Supplier> suppliers = supplierService.list(new LambdaQueryWrapper<Supplier>()
                 .eq(Supplier::getUserId, userId));
 
@@ -57,23 +56,22 @@ public class RiskAlertServiceImpl extends ServiceImpl<RiskAlertMapper, RiskAlert
                 .map(Supplier::getId)
                 .collect(Collectors.toList());
 
-        // 2. 拼接查询条件
         LambdaQueryWrapper<RiskAlert> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(RiskAlert::getSupplierId, supplierIds);
         wrapper.orderByDesc(RiskAlert::getCreateTime);
 
-        // 3. 分页查询
         Page<RiskAlert> page = new Page<>(pageNum, pageSize);
         Page<RiskAlert> result = this.page(page, wrapper);
 
         return Result.success(result);
     }
 
+    // 获取未读数量
     @Override
     public Result getUnreadCount(Long userId) {
         List<Supplier> suppliers = supplierService.list(new LambdaQueryWrapper<Supplier>()
                 .eq(Supplier::getUserId, userId));
-        
+
         List<Long> supplierIds = suppliers.stream()
                 .map(Supplier::getId)
                 .collect(Collectors.toList());
@@ -88,27 +86,35 @@ public class RiskAlertServiceImpl extends ServiceImpl<RiskAlertMapper, RiskAlert
         }
     }
 
+    // 标记已读
     @Override
     public Result markRead(Long id, Long userId) {
         RiskAlert alert = getById(id);
         if (alert == null) {
             return Result.fail("预警不存在");
         }
-        
+
         Supplier supplier = supplierService.getById(alert.getSupplierId());
         if (supplier == null || !supplier.getUserId().equals(userId)) {
             return Result.fail("无权操作此预警");
         }
-        
+
         alert.setIsRead(1);
         updateById(alert);
         return Result.success("已读");
     }
 
+    // 自动生成预警（删除历史中高风险预警）
     @Override
     public void createAutoAlert(Long supplierId, String supplierName, String level) {
         if (!"中".equals(level) && !"高".equals(level)) return;
 
+        // 删除历史中高风险预警
+        remove(new LambdaQueryWrapper<RiskAlert>()
+                .eq(RiskAlert::getSupplierId, supplierId)
+                .in(RiskAlert::getLevel, "中", "高"));
+
+        // 新增最新预警
         RiskAlert alert = new RiskAlert();
         alert.setSupplierId(supplierId);
         alert.setSupplierName(supplierName);

@@ -37,6 +37,11 @@ public class JwtInterceptor implements HandlerInterceptor {
             // 将用户ID存储到请求中，供后续控制器使用
             Long userId = jwtUtils.getUserIdFromToken(token);
             request.setAttribute("userId", userId);
+
+            // 将用户角色存储到请求中，供后续控制器使用
+            String role = jwtUtils.getRoleFromToken(token);
+            request.setAttribute("role", role);
+
             return true;
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

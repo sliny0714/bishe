@@ -27,8 +27,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (!dbUser.getPassword().equals(password)) return Result.fail("密码错误");
         if (dbUser.getStatus() == 0) return Result.fail("账号已禁用");
 
-        // 登录成功，生成 token
-        String token = jwtUtils.generateToken(dbUser.getId(), dbUser.getUsername());
+        // 登录成功，生成 token（包含用户角色）
+        String token = jwtUtils.generateToken(dbUser.getId(), dbUser.getUsername(), dbUser.getRole());
         
         // 隐藏密码
         dbUser.setPassword(null);

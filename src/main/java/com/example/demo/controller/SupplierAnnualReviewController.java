@@ -17,7 +17,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/supplier/annual")
@@ -88,12 +90,29 @@ public class SupplierAnnualReviewController {
      */
     @GetMapping("/my")
     public Result myList(@RequestParam Long userId,
+                         @RequestParam(required = false) String keyword,
+                         @RequestParam(required = false) Integer status,
+                         @RequestParam(required = false) String reviewYear,
                          @RequestParam(defaultValue = "1") Integer pageNum,
                          @RequestParam(defaultValue = "10") Integer pageSize) {
 
         LambdaQueryWrapper<SupplierAnnualReview> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SupplierAnnualReview::getUserId, userId)
-                .orderByDesc(SupplierAnnualReview::getCreateTime);
+        wrapper.eq(SupplierAnnualReview::getUserId, userId);
+
+        // 使用与逻辑组合所有搜索条件（同时满足所有条件）
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(SupplierAnnualReview::getSupplierName, keyword);
+        }
+
+        if (status != null) {
+            wrapper.eq(SupplierAnnualReview::getStatus, status);
+        }
+
+        if (reviewYear != null && !reviewYear.isEmpty()) {
+            wrapper.eq(SupplierAnnualReview::getReviewYear, reviewYear);
+        }
+
+        wrapper.orderByDesc(SupplierAnnualReview::getCreateTime);
 
         Page<SupplierAnnualReview> page = new Page<>(pageNum, pageSize);
         return Result.success(reviewMapper.selectPage(page, wrapper));
@@ -103,11 +122,31 @@ public class SupplierAnnualReviewController {
      * 管理员查询所有年审
      */
     @GetMapping("/admin/list")
-    public Result adminList(@RequestParam(defaultValue = "1") Integer pageNum,
-                            @RequestParam(defaultValue = "10") Integer pageSize) {
-        Page<SupplierAnnualReview> page = new Page<>(pageNum, pageSize);
+    public Result adminList(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String reviewYear,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+
         LambdaQueryWrapper<SupplierAnnualReview> wrapper = new LambdaQueryWrapper<>();
+
+        // 使用与逻辑组合所有搜索条件（同时满足所有条件）
+        if (keyword != null && !keyword.isEmpty()) {
+            wrapper.like(SupplierAnnualReview::getSupplierName, keyword);
+        }
+
+        if (status != null) {
+            wrapper.eq(SupplierAnnualReview::getStatus, status);
+        }
+
+        if (reviewYear != null && !reviewYear.isEmpty()) {
+            wrapper.eq(SupplierAnnualReview::getReviewYear, reviewYear);
+        }
+
         wrapper.orderByDesc(SupplierAnnualReview::getCreateTime);
+
+        Page<SupplierAnnualReview> page = new Page<>(pageNum, pageSize);
         return Result.success(reviewMapper.selectPage(page, wrapper));
     }
 
@@ -177,5 +216,39 @@ public class SupplierAnnualReviewController {
 
         reviewMapper.deleteById(id);
         return Result.success("撤回成功");
+    }
+
+    /**
+     * 获取年审统计数据
+     */
+    @GetMapping("/admin/stats")
+    public Result getStats() {
+        try {
+            LambdaQueryWrapper<SupplierAnnualReview> totalWrapper = new LambdaQueryWrapper<>();
+            long total = reviewMapper.selectCount(totalWrapper);
+
+            LambdaQueryWrapper<SupplierAnnualReview> pendingWrapper = new LambdaQueryWrapper<>();
+            pendingWrapper.eq(SupplierAnnualReview::getStatus, 1);
+            long pending = reviewMapper.selectCount(pendingWrapper);
+
+            LambdaQueryWrapper<SupplierAnnualReview> passedWrapper = new LambdaQueryWrapper<>();
+            passedWrapper.eq(SupplierAnnualReview::getStatus, 2);
+            long passed = reviewMapper.selectCount(passedWrapper);
+
+            LambdaQueryWrapper<SupplierAnnualReview> rejectedWrapper = new LambdaQueryWrapper<>();
+            rejectedWrapper.eq(SupplierAnnualReview::getStatus, 3);
+            long rejected = reviewMapper.selectCount(rejectedWrapper);
+
+            Map<String, Object> stats = new HashMap<>();
+            stats.put("total", total);
+            stats.put("pending", pending);
+            stats.put("passed", passed);
+            stats.put("rejected", rejected);
+
+            return Result.success(stats);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.fail("获取统计数据失败");
+        }
     }
 }

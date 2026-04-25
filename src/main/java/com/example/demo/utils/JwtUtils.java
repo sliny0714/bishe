@@ -23,17 +23,23 @@ public class JwtUtils {
     }
 
     // 生成token
-    public String generateToken(Long userId, String username) {
+    public String generateToken(Long userId, String username, String role) {
         Date now = new Date();
         Date expireDate = new Date(now.getTime() + expiration);
-        
+
         return Jwts.builder()
                 .setSubject(userId.toString())  // 存储用户ID
                 .claim("username", username)  // 存储用户名（可选）
+                .claim("role", role)  // 存储角色
                 .setIssuedAt(now)
                 .setExpiration(expireDate)
                 .signWith(getSecretKey())  // 使用HS256算法签名
                 .compact();
+    }
+
+    // 重载：兼容旧方法（无role参数）
+    public String generateToken(Long userId, String username) {
+        return generateToken(userId, username, "USER");
     }
 
     // 解析token
@@ -49,6 +55,12 @@ public class JwtUtils {
     public Long getUserIdFromToken(String token) {
         Claims claims = parseToken(token);
         return Long.parseLong(claims.getSubject());
+    }
+
+    // 从token中获取角色
+    public String getRoleFromToken(String token) {
+        Claims claims = parseToken(token);
+        return claims.get("role", String.class);
     }
 
     // 验证token是否过期
