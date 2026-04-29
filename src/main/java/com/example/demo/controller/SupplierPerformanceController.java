@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/supplier/performance")
@@ -74,20 +76,25 @@ public class SupplierPerformanceController {
     @GetMapping("/my")
     public Result getMyPerformance(@RequestParam Long userId) {
         try {
-            Supplier supplier = supplierService.getOne(
+            // 查询用户的所有供应商
+            List<Supplier> suppliers = supplierService.list(
                     new LambdaQueryWrapper<Supplier>()
                             .eq(Supplier::getUserId, userId)
-                            .orderByDesc(Supplier::getCreateTime),
-                    false
             );
 
-            if (supplier == null) {
+            if (suppliers == null || suppliers.isEmpty()) {
                 return Result.success(null);
             }
 
+            // 获取所有供应商ID
+            List<Long> supplierIds = suppliers.stream()
+                    .map(Supplier::getId)
+                    .collect(Collectors.toList());
+
+            // 查询这些供应商的最新绩效
             Page<SupplierPerformance> page = new Page<>(1, 1);
             LambdaQueryWrapper<SupplierPerformance> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(SupplierPerformance::getSupplierId, supplier.getId())
+            wrapper.in(SupplierPerformance::getSupplierId, supplierIds)
                     .orderByDesc(SupplierPerformance::getCreateTime);
 
             Page<SupplierPerformance> result = performanceMapper.selectPage(page, wrapper);
@@ -104,22 +111,36 @@ public class SupplierPerformanceController {
     @GetMapping("/my/history")
     public Result getMyHistory(@RequestParam Long userId,
                                @RequestParam(defaultValue = "1") Integer pageNum,
-                               @RequestParam(defaultValue = "10") Integer pageSize) {
+                               @RequestParam(defaultValue = "10") Integer pageSize,
+                               @RequestParam(required = false) String keyword) {
         try {
-            Supplier supplier = supplierService.getOne(
+            // 查询用户的所有供应商
+            List<Supplier> suppliers = supplierService.list(
                     new LambdaQueryWrapper<Supplier>()
                             .eq(Supplier::getUserId, userId)
-                            .orderByDesc(Supplier::getCreateTime),
-                    false
             );
 
-            if (supplier == null) {
+            if (suppliers == null || suppliers.isEmpty()) {
                 return Result.success(new Page<>(pageNum, pageSize));
             }
 
+            // 获取所有供应商ID
+            List<Long> supplierIds = suppliers.stream()
+                    .map(Supplier::getId)
+                    .collect(Collectors.toList());
+
             LambdaQueryWrapper<SupplierPerformance> wrapper = new LambdaQueryWrapper<>();
-            wrapper.eq(SupplierPerformance::getSupplierId, supplier.getId())
-                    .orderByDesc(SupplierPerformance::getCreateTime);
+            wrapper.in(SupplierPerformance::getSupplierId, supplierIds);
+
+            if (keyword != null && !keyword.isEmpty()) {
+                wrapper.and(w -> w
+                        .like(SupplierPerformance::getLevel, keyword.trim())
+                        .or()
+                        .like(SupplierPerformance::getRemark, keyword.trim())
+                );
+            }
+
+            wrapper.orderByDesc(SupplierPerformance::getCreateTime);
 
             Page<SupplierPerformance> page = new Page<>(pageNum, pageSize);
             Page<SupplierPerformance> result = performanceMapper.selectPage(page, wrapper);

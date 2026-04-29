@@ -17,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/supplier")
-@CrossOrigin(origins = "*")
+
 public class SupplierController {
 
     @Autowired
@@ -41,7 +41,7 @@ public class SupplierController {
             @RequestParam(required = false) String establishDate,
             @RequestParam(required = false) String externalNews,
             @RequestParam(required = false) String financialSnapshot,
-            @RequestParam(required = false) MultipartFile[] qualificationFile  // 改成数组
+            @RequestParam(required = false) String qualificationFile
     ) {
         Supplier supplier = new Supplier();
         supplier.setName(name);
@@ -68,22 +68,16 @@ public class SupplierController {
         supplier.setExternalNews(externalNews);
         supplier.setFinancialSnapshot(financialSnapshot);
 
-        // ====================== 【支持多文件】======================
-        List<String> fileList = new ArrayList<>();
-        if (qualificationFile != null && qualificationFile.length > 0) {
-            for (MultipartFile file : qualificationFile) {
-                if (!file.isEmpty()) {
-                    fileList.add(fileService.uploadFile(file));
-                }
-            }
+        
+        if (qualificationFile != null && !qualificationFile.isEmpty()) {
+            supplier.setQualificationFile(qualificationFile);
         }
-        String files = String.join(",", fileList);
-        supplier.setQualificationFile(files);
+
 
         supplier.setAuditStatus(0);
         supplier.setCreateTime(new Date());
         supplier.setUpdateTime(new Date());
-        return supplierService.addSupplier(supplier, userId, files);
+        return supplierService.addSupplier(supplier, userId, qualificationFile);
     }
 
     @GetMapping("/my/list")
@@ -117,7 +111,7 @@ public class SupplierController {
             @RequestParam(required = false) String financialSnapshot,
             @RequestParam Integer auditStatus,
             @RequestParam Long userId,
-            // ✅ 这里改成接收字符串！！！
+            // 接收字符串！！！
             @RequestParam(required = false) String qualificationFile
     ) {
         Supplier supplier = new Supplier();

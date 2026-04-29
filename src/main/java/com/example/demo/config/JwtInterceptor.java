@@ -15,6 +15,11 @@ public class JwtInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        // 处理OPTIONS预检请求，直接通过
+        if ("OPTIONS".equals(request.getMethod())) {
+            return true;
+        }
+        
         // 从请求头获取token
         String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
