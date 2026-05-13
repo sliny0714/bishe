@@ -66,7 +66,7 @@ public class RiskAlertServiceImpl extends ServiceImpl<RiskAlertMapper, RiskAlert
         return Result.success(result);
     }
 
-    // 获取未读数量
+    // 获取预警数量
     @Override
     public Result getUnreadCount(Long userId) {
         List<Supplier> suppliers = supplierService.list(new LambdaQueryWrapper<Supplier>()
@@ -79,29 +79,16 @@ public class RiskAlertServiceImpl extends ServiceImpl<RiskAlertMapper, RiskAlert
         LambdaQueryWrapper<RiskAlert> wrapper = new LambdaQueryWrapper<>();
         if (!supplierIds.isEmpty()) {
             wrapper.in(RiskAlert::getSupplierId, supplierIds);
-            wrapper.eq(RiskAlert::getIsRead, 0);
             return Result.success(count(wrapper));
         } else {
             return Result.success(0L);
         }
     }
 
-    // 标记已读
+
     @Override
     public Result markRead(Long id, Long userId) {
-        RiskAlert alert = getById(id);
-        if (alert == null) {
-            return Result.fail("预警不存在");
-        }
-
-        Supplier supplier = supplierService.getById(alert.getSupplierId());
-        if (supplier == null || !supplier.getUserId().equals(userId)) {
-            return Result.fail("无权操作此预警");
-        }
-
-        alert.setIsRead(1);
-        updateById(alert);
-        return Result.success("已读");
+        return Result.success("功能已简化");
     }
 
     // 自动生成预警（删除历史中高风险预警）
@@ -121,7 +108,6 @@ public class RiskAlertServiceImpl extends ServiceImpl<RiskAlertMapper, RiskAlert
         alert.setLevel(level);
         alert.setAlertType(level + "风险预警");
         alert.setAlertContent("供应商【" + supplierName + "】风险等级为【" + level + "】，请及时处理！");
-        alert.setIsRead(0);
         alert.setCreateTime(LocalDateTime.now());
         save(alert);
     }
